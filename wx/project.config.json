@@ -1,0 +1,13 @@
+{
+  "description": "守稻田 · 微信小游戏",
+  "compileType": "game",
+  "appid": "touristappid",
+  "projectname": "shou-dao-tian",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "minified": true
+  },
+  "condition": {}
+}
