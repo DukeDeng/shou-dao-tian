@@ -4,20 +4,21 @@
   window.GameGlobal=window;
   if(qs.get('ad'))window.__SDT_AD_TEST__='test-unit';
   let cv=null;const h={start:[],move:[],end:[],cancel:[],hide:[],show:[],resize:[]};
-  const info=()=>{const w=innerWidth,hh=innerHeight,inset=+(qs.get('inset')||0);return{windowWidth:w,windowHeight:hh,pixelRatio:devicePixelRatio||1,safeArea:{left:inset,top:0,right:w-inset,bottom:hh-(+qs.get('bottom')||0),width:w-2*inset,height:hh}}};
-  const touch=e=>({touches:[],changedTouches:[{identifier:e.pointerId,clientX:e.clientX,clientY:e.clientY}]});
+  const dev=qs.get('device');
+  const info=()=>{if(dev){const w=innerWidth,hh=innerHeight;return{windowWidth:w,windowHeight:hh,pixelRatio:devicePixelRatio||1,safeArea:{left:0,top:30,right:hh,bottom:w,width:hh,height:w-30}}}const w=innerWidth,hh=innerHeight,inset=+(qs.get('inset')||0);return{windowWidth:w,windowHeight:hh,pixelRatio:devicePixelRatio||1,safeArea:{left:inset,top:0,right:w-inset,bottom:hh-(+qs.get('bottom')||0),width:w-2*inset,height:hh}}};
+  const act=new Map();const touch=(e,kind)=>{const t={identifier:e.pointerId,clientX:e.clientX,clientY:e.clientY};if(kind==='down'||kind==='move')act.set(e.pointerId,t);else act.delete(e.pointerId);return{touches:[...act.values()],changedTouches:[t]}};
   window.wx={
     getWindowInfo:info,getSystemInfoSync:info,
-    getMenuButtonBoundingClientRect:()=>({width:87,height:32,top:8,bottom:40,left:innerWidth-97,right:innerWidth-10}),
+    getMenuButtonBoundingClientRect:()=>dev?{width:87,height:32,top:52,bottom:84,left:innerHeight-97,right:innerHeight-10}:({width:87,height:32,top:8,bottom:40,left:innerWidth-97,right:innerWidth-10}),
     createCanvas(){if(cv)return document.createElement('canvas');cv=document.createElement('canvas');cv.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;touch-action:none';document.body.appendChild(cv);
-      cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);h.start.forEach(f=>f(touch(e)))});
-      cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')h.move.forEach(f=>f(touch(e)))});
-      cv.addEventListener('pointerup',e=>h.end.forEach(f=>f(touch(e))));
-      cv.addEventListener('pointercancel',e=>h.cancel.forEach(f=>f(touch(e))));return cv},
+      cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);h.start.forEach(f=>f(touch(e,'down')))});
+      cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')h.move.forEach(f=>f(touch(e,'move')))});
+      cv.addEventListener('pointerup',e=>h.end.forEach(f=>f(touch(e,'up'))));
+      cv.addEventListener('pointercancel',e=>h.cancel.forEach(f=>f(touch(e,'up'))));return cv},
     onTouchStart:f=>h.start.push(f),onTouchMove:f=>h.move.push(f),onTouchEnd:f=>h.end.push(f),onTouchCancel:f=>h.cancel.push(f),
     onHide:f=>h.hide.push(f),onShow:f=>h.show.push(f),onWindowResize:f=>addEventListener('resize',()=>f(info())),
     getStorageSync:k=>localStorage.getItem(k)||'',setStorageSync:(k,v)=>localStorage.setItem(k,v),
-    getPerformance:()=>performance,
+    getPerformance:()=>dev?{now:()=>performance.now()*1000}:performance,
     createWebAudioContext:()=>new (window.AudioContext||window.webkitAudioContext)(),
     showToast:o=>{window.__lastToast=o.title;console.log('[toast]',o.title)},
     showShareMenu(){},onShareAppMessage(){},onShareTimeline(){},
